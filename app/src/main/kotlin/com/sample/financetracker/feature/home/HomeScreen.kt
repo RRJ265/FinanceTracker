@@ -150,7 +150,7 @@ private fun GreetingRow(state: HomeUiState, onMonthSelected: (YearMonth) -> Unit
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                "${state.greeting}, ${state.userName} \uD83D\uDC4B",
+                "${state.greeting}, ${state.userName.substringBefore(' ')} \uD83D\uDC4B",
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

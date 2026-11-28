@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.sample.financetracker.domain.model.Categories
 import com.sample.financetracker.domain.model.Transaction
 import com.sample.financetracker.domain.model.TransactionType
 import com.sample.financetracker.core.designsystem.component.FinanceChip
@@ -32,8 +33,8 @@ import com.sample.financetracker.core.designsystem.component.PrimaryButton
 import com.sample.financetracker.core.designsystem.theme.SheetShape
 import com.sample.financetracker.core.util.parsePaise
 
-private val ExpenseCategories = listOf("Food", "Rent", "Travel", "Shopping", "Bills", "Health", "Other")
-private val IncomeCategories = listOf("Salary", "Business", "Investments", "Gift", "Other")
+private val ExpenseCategories = Categories.expense
+private val IncomeCategories = Categories.income
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable

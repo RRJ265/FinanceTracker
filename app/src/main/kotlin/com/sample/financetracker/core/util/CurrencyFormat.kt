@@ -60,3 +60,9 @@ private fun groupIndian(digits: String): String {
     val rest = digits.dropLast(3).reversed().chunked(2).joinToString(",").reversed()
     return "$rest,$lastThree"
 }
+
+fun formatPaiseForInput(paise: Long): String {
+    val whole = paise / 100
+    val fraction = paise % 100
+    return if (fraction == 0L) whole.toString() else "%d.%02d".format(whole, fraction)
+}

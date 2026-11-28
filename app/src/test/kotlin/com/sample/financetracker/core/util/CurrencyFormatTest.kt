@@ -50,4 +50,11 @@ class CurrencyFormatTest {
         assertEquals("₹12k", formatRupeesAbbreviated(1_200_000))
         assertEquals("₹1.20 L", formatRupeesAbbreviated(12_000_000))
     }
+
+    @Test
+    fun formatsPaiseForInput() {
+        assertEquals("15000", formatPaiseForInput(1_500_000))
+        assertEquals("12.50", formatPaiseForInput(1_250))
+        assertEquals("0.05", formatPaiseForInput(5))
+    }
 }

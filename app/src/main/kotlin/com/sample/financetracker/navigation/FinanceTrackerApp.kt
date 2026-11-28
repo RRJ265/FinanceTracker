@@ -84,8 +84,8 @@ fun FinanceTrackerApp() {
                 )
             }
             composable(Destination.Ledger.route) { LedgerScreen(snackbarHostState) }
-            composable(Destination.Budget.route) { BudgetScreen() }
-            composable(Destination.Profile.route) { ProfileScreen() }
+            composable(Destination.Budget.route) { BudgetScreen(snackbarHostState) }
+            composable(Destination.Profile.route) { ProfileScreen(snackbarHostState) }
         }
     }
 }

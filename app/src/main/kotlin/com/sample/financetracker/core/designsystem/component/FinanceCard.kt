@@ -10,7 +10,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -19,7 +18,7 @@ fun FinanceCard(
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val ink = Color(0xFF171B29)
+    val ink = MaterialTheme.colorScheme.onSurface
     Surface(
         modifier = modifier.shadow(
             elevation = 4.dp,

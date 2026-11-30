@@ -16,6 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.sample.financetracker.domain.model.TransactionType
+import com.sample.financetracker.feature.transaction.AddTransactionScreen
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -34,6 +40,8 @@ fun FinanceTrackerApp() {
     val snackbarHostState = remember { SnackbarHostState() }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val scope = rememberCoroutineScope()
+    val showBottomBar = currentRoute?.startsWith(AddTransactionRoute.BASE) != true
     val navigateTo = { destination: Destination ->
         navController.navigate(destination.route) {
             popUpTo(navController.graph.findStartDestination().id) {
@@ -47,7 +55,7 @@ fun FinanceTrackerApp() {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            Column {
+            if (showBottomBar) Column {
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
                 NavigationBar(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -80,11 +88,29 @@ fun FinanceTrackerApp() {
             composable(Destination.Home.route) {
                 HomeScreen(
                     onViewAll = { navigateTo(Destination.Ledger) },
-                    onOpenAnalytics = { navigateTo(Destination.Budget) },
+                    onOpenProfile = { navigateTo(Destination.Profile) },
+                    onAddTransaction = { navController.navigate(AddTransactionRoute.create(TransactionType.EXPENSE)) },
                 )
             }
-            composable(Destination.Ledger.route) { LedgerScreen(snackbarHostState) }
-            composable(Destination.Budget.route) { BudgetScreen(snackbarHostState) }
+            composable(Destination.Ledger.route) { LedgerScreen(
+                    snackbarHostState,
+                    onOpenProfile = { navigateTo(Destination.Profile) },
+                    onAddTransaction = { navController.navigate(AddTransactionRoute.create(TransactionType.EXPENSE)) },
+                ) }
+            composable(Destination.Budget.route) { BudgetScreen(snackbarHostState, onOpenProfile = { navigateTo(Destination.Profile) }) }
+            composable(
+                route = AddTransactionRoute.PATTERN,
+                arguments = listOf(navArgument(AddTransactionRoute.ARG_TYPE) { type = NavType.StringType }),
+            ) { entry ->
+                AddTransactionScreen(
+                    initialType = AddTransactionRoute.parse(entry.arguments?.getString(AddTransactionRoute.ARG_TYPE)),
+                    onBack = { navController.popBackStack() },
+                    onSaved = {
+                        navController.popBackStack()
+                        scope.launch { snackbarHostState.showSnackbar("Transaction added") }
+                    },
+                )
+            }
             composable(Destination.Profile.route) { ProfileScreen(snackbarHostState) }
         }
     }

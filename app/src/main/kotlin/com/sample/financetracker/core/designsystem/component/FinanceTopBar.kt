@@ -1,6 +1,7 @@
 package com.sample.financetracker.core.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,9 +14,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.sample.financetracker.core.designsystem.theme.Fixed
 
 @Composable
-fun FinanceTopBar(title: String, userName: String) {
+fun FinanceTopBar(title: String, userName: String, onProfileClick: (() -> Unit)? = null) {
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().height(56.dp).padding(horizontal = 16.dp),
@@ -47,11 +46,12 @@ fun FinanceTopBar(title: String, userName: String) {
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = {}) {
-                Icon(Icons.Outlined.Notifications, contentDescription = "Notifications", tint = scheme.onSurfaceVariant)
-            }
             Box(
-                modifier = Modifier.size(32.dp).clip(CircleShape).background(Fixed.primaryFixed),
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(Fixed.primaryFixed)
+                    .then(if (onProfileClick != null) Modifier.clickable(onClickLabel = "Open profile", onClick = onProfileClick) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

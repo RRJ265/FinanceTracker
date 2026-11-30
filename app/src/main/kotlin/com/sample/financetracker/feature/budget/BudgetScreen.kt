@@ -65,6 +65,7 @@ import com.sample.financetracker.core.designsystem.component.LoadingView
 import com.sample.financetracker.core.designsystem.component.categoryIcon
 import com.sample.financetracker.core.designsystem.theme.DisplayLargeMobile
 import com.sample.financetracker.core.designsystem.theme.Fixed
+import com.sample.financetracker.core.util.cachedFormatter
 import com.sample.financetracker.core.ui.CollectMessages
 import com.sample.financetracker.core.util.formatRupeesTrimmed
 import com.sample.financetracker.domain.model.BudgetTarget
@@ -74,14 +75,14 @@ import java.util.Locale
 import kotlin.math.abs
 
 @Composable
-fun BudgetScreen(snackbarHostState: SnackbarHostState, viewModel: BudgetViewModel = hiltViewModel()) {
+fun BudgetScreen(snackbarHostState: SnackbarHostState, onOpenProfile: () -> Unit, viewModel: BudgetViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var editTarget by remember { mutableStateOf<BudgetTarget?>(null) }
     CollectMessages(viewModel.messages, snackbarHostState)
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            FinanceTopBar("Budgets", state.userName)
+            FinanceTopBar("Budgets", state.userName, onOpenProfile)
             when {
                 state.isLoading -> LoadingView()
                 state.error != null -> ErrorView(state.error.orEmpty(), viewModel::retry)
@@ -136,7 +137,7 @@ private fun BudgetContent(state: BudgetUiState, onMonth: (YearMonth) -> Unit, on
 @Composable
 private fun ActionRow(state: BudgetUiState, onMonth: (YearMonth) -> Unit, onCreate: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val monthFormat = remember { DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()) }
+    val monthFormat = remember { cachedFormatter("MMMM yyyy") }
     var expanded by remember { mutableStateOf(false) }
 
     Row(

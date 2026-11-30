@@ -5,6 +5,7 @@ import com.sample.financetracker.domain.model.ThemeMode
 import com.sample.financetracker.domain.model.UserProfile
 import com.sample.financetracker.domain.usecase.SaveProfileUseCase
 import com.sample.financetracker.domain.usecase.SetThemeModeUseCase
+import com.sample.financetracker.testing.FakeSettings
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

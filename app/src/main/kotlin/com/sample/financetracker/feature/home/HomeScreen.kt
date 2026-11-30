@@ -3,6 +3,7 @@ package com.sample.financetracker.feature.home
 import com.sample.financetracker.core.designsystem.component.badgeColors
 import com.sample.financetracker.core.designsystem.component.categoryIcon
 import com.sample.financetracker.core.designsystem.theme.Fixed
+import com.sample.financetracker.core.util.cachedFormatter
 import com.sample.financetracker.core.designsystem.component.FinanceTopBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,8 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.CallReceived
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -34,9 +33,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -72,7 +68,6 @@ import com.sample.financetracker.domain.model.TransactionType
 import com.sample.financetracker.core.designsystem.component.DonutChart
 import com.sample.financetracker.core.designsystem.component.ErrorView
 import com.sample.financetracker.core.designsystem.component.LoadingView
-import com.sample.financetracker.feature.transaction.AddTransactionSheet
 import com.sample.financetracker.core.designsystem.component.DonutSegment
 import com.sample.financetracker.core.designsystem.component.FinanceCard
 import com.sample.financetracker.core.designsystem.component.FinanceFab
@@ -91,15 +86,15 @@ import kotlin.math.roundToInt
 @Composable
 fun HomeScreen(
     onViewAll: () -> Unit,
-    onOpenAnalytics: () -> Unit,
+    onOpenProfile: () -> Unit,
+    onAddTransaction: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var addType by remember { mutableStateOf<TransactionType?>(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            FinanceTopBar("Home Dashboard", state.userName)
+            FinanceTopBar("Home Dashboard", state.userName, onOpenProfile)
             when {
                 state.isLoading -> LoadingView()
                 state.error != null -> ErrorView(state.error.orEmpty(), viewModel::retry)
@@ -110,14 +105,6 @@ fun HomeScreen(
                 ) {
                     item { GreetingRow(state, viewModel::selectMonth) }
                     item { BalanceHero(state) }
-                    item {
-                        QuickActions(
-                            onSend = { addType = TransactionType.EXPENSE },
-                            onRequest = { addType = TransactionType.INCOME },
-                            onAddNote = { addType = TransactionType.EXPENSE },
-                            onAnalytics = onOpenAnalytics,
-                        )
-                    }
                     item { IncomeExpenseRow(state) }
                     item { MonthlyBudgetCard(state) }
                     item { CategorySpendingCard(state) }
@@ -127,21 +114,18 @@ fun HomeScreen(
         }
 
         FinanceFab(
-            onClick = { addType = TransactionType.EXPENSE },
+            onClick = onAddTransaction,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
 
-    addType?.let { type ->
-        AddTransactionSheet(initialType = type, onDismiss = { addType = null })
-    }
 }
 
 @Composable
 private fun GreetingRow(state: HomeUiState, onMonthSelected: (YearMonth) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     var expanded by remember { mutableStateOf(false) }
-    val monthFormat = remember { DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()) }
+    val monthFormat = remember { cachedFormatter("MMMM yyyy") }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -321,38 +305,6 @@ private fun BalanceHero(state: HomeUiState) {
 }
 
 @Composable
-private fun QuickActions(onSend: () -> Unit, onRequest: () -> Unit, onAddNote: () -> Unit, onAnalytics: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        QuickAction("Send", Icons.AutoMirrored.Outlined.Send, onSend, Modifier.weight(1f))
-        QuickAction("Request", Icons.AutoMirrored.Outlined.CallReceived, onRequest, Modifier.weight(1f))
-        QuickAction("Add Note", Icons.Outlined.EditNote, onAddNote, Modifier.weight(1f))
-        QuickAction("Analytics", Icons.Outlined.QueryStats, onAnalytics, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun QuickAction(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    Column(
-        modifier = modifier.clip(MaterialTheme.shapes.large).clickable(onClick = onClick).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .shadow(1.dp, MaterialTheme.shapes.large)
-                .clip(MaterialTheme.shapes.large)
-                .background(scheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(24.dp))
-        }
-        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium))
-    }
-}
-
-@Composable
 private fun IncomeExpenseRow(state: HomeUiState) {
     val scheme = MaterialTheme.colorScheme
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -475,7 +427,7 @@ private fun CategorySpendingCard(state: HomeUiState) {
     val scheme = MaterialTheme.colorScheme
     val palette = listOf(scheme.primary, scheme.secondaryContainer, scheme.tertiaryContainer, scheme.outlineVariant)
     val monthName = remember(state.month) {
-        state.month.format(DateTimeFormatter.ofPattern("MMMM", Locale.getDefault()))
+        state.month.format(cachedFormatter("MMMM"))
     }
 
     FinanceCard(modifier = Modifier.fillMaxWidth()) {

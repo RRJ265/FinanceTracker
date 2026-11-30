@@ -13,3 +13,14 @@ enum class Destination(val route: String, val label: String, val icon: ImageVect
     Budget("budget", "Budget", Icons.Outlined.PieChart),
     Profile("profile", "Profile", Icons.Outlined.Person),
 }
+
+object AddTransactionRoute {
+    const val BASE = "add_transaction"
+    const val ARG_TYPE = "type"
+    const val PATTERN = "$BASE/{$ARG_TYPE}"
+
+    fun create(type: com.sample.financetracker.domain.model.TransactionType) = "$BASE/${type.name}"
+
+    fun parse(value: String?) = com.sample.financetracker.domain.model.TransactionType.entries
+        .firstOrNull { it.name == value } ?: com.sample.financetracker.domain.model.TransactionType.EXPENSE
+}

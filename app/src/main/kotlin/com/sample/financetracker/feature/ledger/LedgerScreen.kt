@@ -73,7 +73,7 @@ import com.sample.financetracker.core.designsystem.component.ErrorView
 import com.sample.financetracker.core.designsystem.component.FinanceCard
 import com.sample.financetracker.core.designsystem.component.LoadingView
 import com.sample.financetracker.core.ui.CollectMessages
-import com.sample.financetracker.feature.transaction.AddTransactionSheet
+import com.sample.financetracker.core.util.cachedFormatter
 import com.sample.financetracker.core.designsystem.component.FinanceFab
 import com.sample.financetracker.core.designsystem.component.FinanceTopBar
 import com.sample.financetracker.core.designsystem.theme.Fixed
@@ -89,12 +89,11 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-fun LedgerScreen(snackbarHostState: SnackbarHostState, viewModel: LedgerViewModel = hiltViewModel()) {
+fun LedgerScreen(snackbarHostState: SnackbarHostState, onOpenProfile: () -> Unit, onAddTransaction: () -> Unit, viewModel: LedgerViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var showSheet by remember { mutableStateOf(false) }
     CollectMessages(viewModel.messages, snackbarHostState)
     val monthName = remember(state.query.month) {
-        state.query.month.format(DateTimeFormatter.ofPattern("MMMM", Locale.getDefault()))
+        state.query.month.format(cachedFormatter("MMMM"))
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -107,7 +106,7 @@ fun LedgerScreen(snackbarHostState: SnackbarHostState, viewModel: LedgerViewMode
                     contentPadding = PaddingValues(bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item { FinanceTopBar("Transactions", state.userName) }
+                    item { FinanceTopBar("Transactions", state.userName, onOpenProfile) }
                     item {
                         Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             SearchBar(state.query.search, viewModel::setSearch)
@@ -125,14 +124,11 @@ fun LedgerScreen(snackbarHostState: SnackbarHostState, viewModel: LedgerViewMode
         }
 
         FinanceFab(
-            onClick = { showSheet = true },
+            onClick = onAddTransaction,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
 
-    if (showSheet) {
-        AddTransactionSheet(onDismiss = { showSheet = false })
-    }
 }
 
 @Composable
@@ -257,7 +253,7 @@ private fun DropdownRow(
     onMonth: (YearMonth) -> Unit,
     onCategory: (String?) -> Unit,
 ) {
-    val monthFormat = remember { DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault()) }
+    val monthFormat = remember { cachedFormatter("MMM yyyy") }
     val thisMonth = remember { YearMonth.now() }
     val monthLabel = state.query.month.let {
         if (it == thisMonth) "This Month (${it.format(monthFormat)})" else it.format(monthFormat)
@@ -440,7 +436,7 @@ private fun TransactionRow(transaction: Transaction, onDelete: () -> Unit) {
     val (badgeBackground, badgeTint) = badgeColors(transaction, scheme)
     val time = remember(transaction.dateMillis) {
         Instant.ofEpochMilli(transaction.dateMillis).atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
+            .format(cachedFormatter("h:mm a"))
     }
 
     SwipeToDismissBox(
@@ -533,11 +529,11 @@ private fun EndOfList(empty: Boolean, monthName: String) {
 
 private fun dayHeading(date: LocalDate, today: LocalDate = LocalDate.now()): String {
     val locale = Locale.getDefault()
-    val short = date.format(DateTimeFormatter.ofPattern("d MMM", locale))
+    val short = date.format(cachedFormatter("d MMM", locale))
     return when {
         date == today -> "TODAY, $short"
         date == today.minusDays(1) -> "YESTERDAY, $short"
         date.year == today.year -> short
-        else -> date.format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
+        else -> date.format(cachedFormatter("d MMM yyyy", locale))
     }.uppercase(locale)
 }

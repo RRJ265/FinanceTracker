@@ -6,12 +6,10 @@ FinanceTracker is an Android app for tracking daily income/expenses, monitoring 
 
 ### App walkthrough video
 
-Click the preview to play the 1-minute walkthrough on GitHub.
+The 1-minute walkthrough plays automatically and loops. [Download the full-quality MP4](docs/media/finance-tracker-demo.mp4).
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/RRJ265/FinanceTracker/master/docs/media/finance-tracker-demo.mp4">
-    <img src="docs/media/screenshot-home.png" alt="Watch the FinanceTracker walkthrough" width="220">
-  </a>
+  <img src="docs/media/finance-tracker-demo.gif" alt="FinanceTracker walkthrough" width="220">
 </p>
 
 ### Screenshots
@@ -132,7 +130,8 @@ cd /Users/bti-00098/Documents/Samples/FinanceTracker
 
 All media lives in `docs/media/`:
 
-- `finance-tracker-demo.mp4`
+- `finance-tracker-demo.mp4` (full quality)
+- `finance-tracker-demo.gif` (autoplay preview used in this README)
 - `screenshot-home.png`
 - `screenshot-add-transaction.png`
 - `screenshot-ledger.png`

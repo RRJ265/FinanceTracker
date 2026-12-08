@@ -1,11 +1,17 @@
 # FinanceTracker
 
-FinanceTracker is an Android app for tracking daily income/expenses, monitoring budget limits, and viewing month-wise summaries.
+FinanceTracker is an offline-first Android app for tracking daily income and expenses, setting budget limits, and viewing month-wise summaries. All data is stored on the device, so no account or network connection is needed.
+
+| | |
+| --- | --- |
+| **Package** | `com.sample.financetracker` |
+| **Min SDK / Target SDK** | 24 / 36 |
+| **Language** | Kotlin (JDK 11 target) |
+| **UI** | Jetpack Compose + Material 3 |
 
 ## Demo
 
-### App walkthrough video
-
+### App walkthrough
 
 <p align="center">
   <img src="docs/media/finance-tracker-demo.gif" alt="FinanceTracker walkthrough" width="220">
@@ -31,6 +37,23 @@ FinanceTracker is an Android app for tracking daily income/expenses, monitoring 
 - View recent transactions and full ledger history.
 - Save profile details and theme preference (System/Light/Dark).
 
+## Screens
+
+| Screen | Purpose |
+| --- | --- |
+| **Home** | Current-month summary (income, expense, balance), comparison with the previous month, and recent transactions. |
+| **Add Transaction** | Enter an amount, pick a category and add an optional note for an income or expense entry. |
+| **Ledger** | Full transaction history for the selected month. |
+| **Budget** | Overall and per-category spending limits with progress against actual spend. |
+| **Profile** | User details and the System/Light/Dark theme setting. |
+
+Home, Ledger, Budget and Profile are bottom-navigation tabs. Add Transaction opens as a separate route and receives the transaction type (income or expense) as an argument.
+
+### Categories
+
+- **Expense:** Food, Rent, Travel, Shopping, Bills, Health, Other
+- **Income:** Salary, Business, Investments, Gift, Other
+
 ## Architecture
 
 This project uses a **layered, clean-style architecture** with **MVVM** in presentation.
@@ -44,25 +67,44 @@ UI (Jetpack Compose screens)
           -> Room / DataStore
 ```
 
-### Layer details
+### Layers
 
-- `feature/*`: Screen-level UI and ViewModels (`Home`, `Ledger`, `Budget`, `Profile`, `AddTransaction`).
-- `domain/model`: Pure business models such as `Transaction`, `BudgetOverview`, `UserProfile`.
-- `domain/usecase`: Business logic and validation (for example amount limits, profile validation).
-- `domain/repository`: Interfaces that keep domain independent from storage.
-- `data/repository`: Concrete implementations wired to Room DAO/DataStore.
-- `data/local/db`: Room entities, DAOs, database + migrations.
-- `data/local/datastore`: User preferences persistence.
-- `di`: Hilt modules for dependency graph (database, repositories, dispatchers, datastore).
-- `navigation`: App routes and bottom navigation setup.
-- `core`: Shared utilities, error handling, design system, and theme.
+| Layer | Package | Responsibility |
+| --- | --- | --- |
+| Presentation | `feature/*` | Compose screens and one ViewModel per screen, with a UI state class for each. |
+| Domain | `domain/model`, `domain/usecase`, `domain/repository` | Business models, use cases with validation, and repository interfaces. No Android storage dependencies. |
+| Data | `data/local`, `data/repository`, `data/mapper` | Room database, DataStore preferences, repository implementations, and entity-to-domain mappers. |
+| DI | `di` | Hilt modules for the database, DataStore, repositories, and coroutine dispatchers. |
+| Navigation | `navigation` | Routes and the bottom navigation scaffold. |
+| Core | `core` | Design system components, theme, error types, formatting and date utilities. |
+
+### Data flow
+
+1. A screen sends a user action to its ViewModel.
+2. The ViewModel calls a use case, which validates the input and applies business rules.
+3. The use case talks to a repository interface, and the Room or DataStore implementation reads or writes the data.
+4. Room and DataStore expose `Flow`s, which the ViewModels turn into UI state for Compose to collect.
+
+### Persistence
+
+- **Room** stores transactions and per-category budgets. Amounts are stored as integers in paise to avoid floating-point rounding errors. The database is at version 3 and uses manual migrations.
+- **DataStore (Preferences)** stores the profile and theme preference.
+
+### Validation and error handling
+
+- Use cases reject invalid input, such as amounts above the allowed maximum and notes longer than 100 characters, by throwing `AppError.Validation`.
+- Errors are shown to the user through a shared `UiMessage` mechanism.
+
+### Dependency injection
+
+Hilt provides the Room database, DAOs, DataStore, repositories, and coroutine dispatchers. Injecting dispatchers keeps ViewModels and use cases easy to test.
 
 ### Why this architecture
 
 - Keeps business rules testable and independent of Android UI.
 - Makes data sources replaceable without changing domain logic.
 - Supports reactive UI updates using `Flow` end-to-end.
-- Encourages feature isolation and easier maintenance as app grows.
+- Encourages feature isolation and easier maintenance as the app grows.
 
 ## Tech stack
 
@@ -72,75 +114,19 @@ UI (Jetpack Compose screens)
 - Room (local database)
 - DataStore (preferences)
 - Hilt (dependency injection)
-- JUnit (unit tests)
+- KSP (Room and Hilt code generation)
+- JUnit + kotlinx-coroutines-test (unit tests)
 
-## Project structure
+## Design system
 
-```text
-app/src/main/kotlin/com/sample/financetracker/
-  core/
-  data/
-    local/
-      db/
-      datastore/
-    mapper/
-    repository/
-  di/
-  domain/
-    model/
-    repository/
-    usecase/
-  feature/
-    home/
-    ledger/
-    budget/
-    profile/
-    transaction/
-  navigation/
-  MainActivity.kt
-  FinanceTrackerApplication.kt
-```
+Reusable Compose components live in `core/designsystem` and include cards, buttons, text fields, chips, a top bar, a floating action button, charts, and loading/empty/error state views. Colors, typography, and shapes are defined in the theme, which supports System, Light, and Dark modes.
 
-## Getting started
+## Testing
 
-### Prerequisites
+Unit tests live in `app/src/test` and run on the JVM using fakes instead of a real database. They cover:
 
-- Android Studio (latest stable recommended)
-- JDK 11
-- Android SDK (compileSdk 36)
+- Use cases: add transaction, save budget limit, profile validation, and the observe use cases.
+- ViewModels and UI state classes for Home, Ledger, Budget, and Add Transaction.
+- Data layer: repositories and mappers.
+- Utilities: currency formatting, dates, percentages, and error handling.
 
-### Build and run
-
-```bash
-cd /Users/bti-00098/Documents/Samples/FinanceTracker
-./gradlew assembleDebug
-```
-
-To run on a device/emulator, open the project in Android Studio and launch the `app` configuration.
-
-### Run tests
-
-```bash
-cd /Users/bti-00098/Documents/Samples/FinanceTracker
-./gradlew :app:testDebugUnitTest --console=plain
-```
-
-## Media files
-
-All media lives in `docs/media/`:
-
-- `finance-tracker-demo.mp4` (full quality)
-- `finance-tracker-demo.gif` (autoplay preview used in this README)
-- `screenshot-home.png`
-- `screenshot-add-transaction.png`
-- `screenshot-ledger.png`
-- `screenshot-budget.png`
-- `screenshot-profile.png`
-
-To re-record from a running emulator:
-
-```bash
-adb shell screenrecord --time-limit 60 /sdcard/demo.mp4
-adb pull /sdcard/demo.mp4 docs/media/finance-tracker-demo.mp4
-adb exec-out screencap -p > docs/media/screenshot-home.png
-```

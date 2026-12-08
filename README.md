@@ -6,21 +6,21 @@ FinanceTracker is an Android app for tracking daily income/expenses, monitoring 
 
 ### App walkthrough video
 
-> 1-minute emulator walkthrough video is included at `docs/media/finance-tracker-demo.mp4`.
+Click the preview to play the 1-minute walkthrough on GitHub.
 
-<video src="docs/media/finance-tracker-demo.mp4" controls width="320" poster="docs/media/screenshot-home.svg">
-  Your browser does not support embedded videos. Download it from docs/media/finance-tracker-demo.mp4.
-</video>
+[![Watch the FinanceTracker walkthrough](docs/media/screenshot-home.png)](https://github.com/RRJ265/FinanceTracker/blob/master/docs/media/finance-tracker-demo.mp4)
 
 ### Screenshots
 
-| Home | Ledger |
-| --- | --- |
-| ![Home screen](docs/media/screenshot-home.svg) | ![Ledger screen](docs/media/screenshot-ledger.svg) |
-
-| Budget | Profile |
-| --- | --- |
-| ![Budget screen](docs/media/screenshot-budget.svg) | ![Profile screen](docs/media/screenshot-profile.svg) |
+<p align="center">
+  <img src="docs/media/screenshot-home.png" alt="Home screen" width="220">
+  <img src="docs/media/screenshot-add-transaction.png" alt="Add transaction screen" width="220">
+  <img src="docs/media/screenshot-ledger.png" alt="Ledger screen" width="220">
+</p>
+<p align="center">
+  <img src="docs/media/screenshot-budget.png" alt="Budget screen" width="220">
+  <img src="docs/media/screenshot-profile.png" alt="Profile screen" width="220">
+</p>
 
 ## Features
 

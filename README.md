@@ -9,7 +9,7 @@ FinanceTracker is an Android app for tracking daily income/expenses, monitoring 
 Click the preview to play the 1-minute walkthrough on GitHub.
 
 <p align="center">
-  <a href="https://github.com/RRJ265/FinanceTracker/blob/master/docs/media/finance-tracker-demo.mp4">
+  <a href="https://raw.githubusercontent.com/RRJ265/FinanceTracker/master/docs/media/finance-tracker-demo.mp4">
     <img src="docs/media/screenshot-home.png" alt="Watch the FinanceTracker walkthrough" width="220">
   </a>
 </p>

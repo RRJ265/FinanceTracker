@@ -6,7 +6,6 @@ FinanceTracker is an Android app for tracking daily income/expenses, monitoring 
 
 ### App walkthrough video
 
-The 1-minute walkthrough plays automatically and loops. [Download the full-quality MP4](docs/media/finance-tracker-demo.mp4).
 
 <p align="center">
   <img src="docs/media/finance-tracker-demo.gif" alt="FinanceTracker walkthrough" width="220">
